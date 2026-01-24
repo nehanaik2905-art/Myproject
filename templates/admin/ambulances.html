@@ -1,0 +1,43 @@
+{% extends "admin/admin_base.html" %}
+
+{% block content %}
+
+<h2 style="color:#1565C0; margin-bottom:20px;">
+    Ambulances Management
+</h2>
+
+<div class="table-container">
+
+    {% if ambulances and ambulances|length > 0 %}
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for a in ambulances %}
+                    <tr>
+                        <td>{{ a[0] }}</td>
+                        <td>{{ a[1] }}</td>
+                        <td>
+                            {% if a[2] == 'available' %}
+                                <span class="badge active">Available</span>
+                            {% else %}
+                                <span class="badge inactive">{{ a[2] }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No ambulances found.</p>
+    {% endif %}
+
+</div>
+
+{% endblock %}

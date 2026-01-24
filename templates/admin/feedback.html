@@ -1,0 +1,45 @@
+{% extends "admin/admin_base.html" %}
+
+{% block content %}
+
+<h2 style="color:#1565C0; margin-bottom:20px;">
+    User Feedback
+</h2>
+
+<div class="table-container">
+
+    {% if feedbacks and feedbacks|length > 0 %}
+        <table>
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Rating</th>
+                    <th>Message</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for f in feedbacks %}
+                    <tr>
+                        <td>{{ f[0] }}</td>
+
+                        <td>
+                            {% for i in range(f[1]) %}
+                                ⭐
+                            {% endfor %}
+                        </td>
+
+                        <td>{{ f[2] }}</td>
+                        <td>{{ f[3] }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No feedback available.</p>
+    {% endif %}
+
+</div>
+
+{% endblock %}

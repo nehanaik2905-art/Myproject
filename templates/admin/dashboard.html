@@ -1,0 +1,49 @@
+{% extends "admin/admin_base.html" %}
+
+{% block content %}
+
+<h2 style="color:#1565C0; margin-bottom:20px;">
+    Admin Dashboard
+</h2>
+
+<div class="dashboard-cards">
+
+    <!-- USERS -->
+    <div class="card">
+        <h3>Users</h3>
+        <p>{{ users }}</p>
+    </div>
+
+    <!-- DRIVERS -->
+    <div class="card">
+        <h3>Drivers</h3>
+        <p>{{ drivers }}</p>
+    </div>
+
+    <!-- AMBULANCES -->
+    <div class="card">
+        <h3>Ambulances</h3>
+        <p>{{ ambulances }}</p>
+    </div>
+
+    <!-- BOOKINGS -->
+    <div class="card">
+        <h3>Bookings</h3>
+        <p>{{ bookings }}</p>
+    </div>
+
+    <!-- PAYMENTS -->
+    <div class="card">
+        <h3>Payments</h3>
+        <p>{{ payments }}</p>
+    </div>
+
+    <!-- FEEDBACK -->
+    <div class="card">
+        <h3>Avg Rating</h3>
+        <p>⭐ {{ avg_rating }}</p>
+    </div>
+
+</div>
+
+{% endblock %}
