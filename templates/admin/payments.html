@@ -1,49 +1,40 @@
 {% extends "admin/admin_base.html" %}
 
 {% block content %}
+<h2>Payments</h2>
 
-<h2 style="color:#1565C0; margin-bottom:20px;">
-    Payments
-</h2>
+<table class="table">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>User</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Date</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for p in payments %}
+        <tr>
+            <td>{{ p.id }}</td>
+            <td>{{ p.user_name }}</td>
+            <td>Rs. {{ p.amount }}</td>
+            <td>{{ p.status }}</td>
+            <td>{{ p.created_at }}</td>
+            <td>
+                <a href="/admin/payments/receipt/{{ p.id }}" class="btn btn-sm btn-primary" target="_blank">Receipt</a>
 
-<div class="table-container">
-
-    {% if payments and payments|length > 0 %}
-        <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Booking ID</th>
-                    <th>Amount (₹)</th>
-                    <th>Status</th>
-                    <th>Date</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                {% for p in payments %}
-                    <tr>
-                        <td>{{ p[0] }}</td>
-                        <td>{{ p[1] }}</td>
-                        <td>{{ p[2] }}</td>
-
-                        <td>
-                            {% if p[3] == 'SUCCESS' %}
-                                <span class="badge active">SUCCESS</span>
-                            {% else %}
-                                <span class="badge pending">{{ p[3] }}</span>
-                            {% endif %}
-                        </td>
-
-                        <td>{{ p[4] }}</td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    {% else %}
-        <p>No payments found.</p>
-    {% endif %}
-
-</div>
-
+                <form method="POST" action="/admin/payments/delete/{{ p.id }}" style="display:inline;" onsubmit="return confirm('Are you sure?');">
+                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="6" style="text-align:center;">No payments recorded yet.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
 {% endblock %}

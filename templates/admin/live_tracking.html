@@ -1,0 +1,126 @@
+{% extends "admin/admin_base.html" %}
+
+{% block content %}
+<h1>Live Driver Tracking</h1>
+
+<div class="table-container" style="padding:0;overflow:hidden;">
+    <div style="padding:14px;border-bottom:1px solid #d8e0ea;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;">
+        <div>
+            <strong>Dispatch Map</strong>
+            <div style="color:#64748b;font-size:0.9rem;">Track active bookings, ambulance positions, driver details, and pickup routes.</div>
+        </div>
+        <button class="btn btn-primary" type="button" onclick="loadLiveTracking()">Refresh Live Data</button>
+    </div>
+    <div id="tracking-map" style="height:520px;"></div>
+</div>
+
+<div class="table-container" style="margin-top:14px;">
+    <h2 style="margin-bottom:12px;">Active Dispatches</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Booking</th>
+                <th>User</th>
+                <th>Pickup</th>
+                <th>Ambulance</th>
+                <th>Driver</th>
+                <th>Status</th>
+                <th>ETA</th>
+            </tr>
+        </thead>
+        <tbody id="tracking-table-body">
+            <tr>
+                <td colspan="7" style="text-align:center;">Loading live tracking data...</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+const map = L.map("tracking-map").setView([20.5937, 78.9629], 5);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: "&copy; OpenStreetMap"
+}).addTo(map);
+
+let liveLayers = [];
+
+function clearLayers() {
+    liveLayers.forEach(layer => map.removeLayer(layer));
+    liveLayers = [];
+}
+
+function addLayer(layer) {
+    liveLayers.push(layer);
+    return layer.addTo(map);
+}
+
+async function loadLiveTracking() {
+    const tableBody = document.getElementById("tracking-table-body");
+    tableBody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Loading...</td></tr>';
+
+    try {
+        const response = await fetch("/admin/api/live-tracking");
+        const payload = await response.json();
+        clearLayers();
+
+        if (!response.ok || !payload.ok || !payload.data.length) {
+            tableBody.innerHTML = '<tr><td colspan="7" style="text-align:center;">No active dispatches found.</td></tr>';
+            return;
+        }
+
+        const rows = [];
+        const bounds = [];
+
+        payload.data.forEach(item => {
+            rows.push(`
+                <tr>
+                    <td>#${item.booking_id}</td>
+                    <td>${item.user_name}<br><small>${item.user_phone || ""}</small></td>
+                    <td>${item.pickup_location}</td>
+                    <td>${item.vehicle_number}<br><small>${item.ambulance_location_text || ""}</small></td>
+                    <td>${item.driver_name}<br><small>${item.driver_phone || ""}</small></td>
+                    <td>${item.status}</td>
+                    <td>${item.estimated_arrival_minutes ? item.estimated_arrival_minutes + " min" : "-"}</td>
+                </tr>
+            `);
+
+            if (item.pickup_latitude !== null && item.pickup_longitude !== null) {
+                const pickup = addLayer(L.marker([item.pickup_latitude, item.pickup_longitude]).bindPopup(`Pickup for booking #${item.booking_id}`));
+                bounds.push(pickup.getLatLng());
+            }
+
+            if (item.ambulance_latitude !== null && item.ambulance_longitude !== null) {
+                const ambulance = addLayer(L.marker([item.ambulance_latitude, item.ambulance_longitude]).bindPopup(`Ambulance ${item.vehicle_number}`));
+                bounds.push(ambulance.getLatLng());
+            }
+
+            if (
+                item.pickup_latitude !== null &&
+                item.pickup_longitude !== null &&
+                item.ambulance_latitude !== null &&
+                item.ambulance_longitude !== null
+            ) {
+                const route = addLayer(L.polyline([
+                    [item.pickup_latitude, item.pickup_longitude],
+                    [item.ambulance_latitude, item.ambulance_longitude]
+                ], { color: "#2563eb", dashArray: "8 6", weight: 4, opacity: 0.8 }));
+                bounds.push(route.getBounds().getCenter());
+            }
+        });
+
+        tableBody.innerHTML = rows.join("");
+        if (bounds.length) {
+            map.fitBounds(L.latLngBounds(bounds), { padding: [25, 25] });
+        }
+    } catch (error) {
+        tableBody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Live tracking is temporarily unavailable.</td></tr>';
+    }
+}
+
+loadLiveTracking();
+setInterval(loadLiveTracking, 10000);
+</script>
+{% endblock %}

@@ -1,0 +1,133 @@
+{% extends "admin/admin_base.html" %}
+
+{% block content %}
+<h2>Notifications</h2>
+
+<div class="actions-row">
+    <form method="POST" action="/admin/notifications/clear" style="display:inline;background:transparent;padding:0;max-width:none;">
+        <button class="btn btn-danger" onclick="return confirm('Clear all notifications?')">Clear All Notifications</button>
+    </form>
+</div>
+
+<div class="table-container" style="margin-bottom:18px;">
+    <h3 style="margin-bottom:10px;">Send Notification</h3>
+    <form method="POST" style="max-width:700px;">
+        <label>Target Role</label>
+        <select name="target_role" id="target_role" onchange="toggleNotificationTargets()" required>
+            <option value="user">User</option>
+            <option value="driver">Driver</option>
+            <option value="admin">Admin</option>
+        </select>
+
+        <div id="user_target_box">
+            <label>Select User</label>
+            <select name="user_id" id="user_id">
+                <option value="">Choose user</option>
+                {% for u in users %}
+                    <option value="{{ u.id }}">{{ u.name }} ({{ u.email }})</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div id="driver_target_box" style="display:none;">
+            <label>Select Driver</label>
+            <select name="driver_id" id="driver_id">
+                <option value="">Choose driver</option>
+                {% for d in drivers %}
+                    <option value="{{ d.id }}">{{ d.name }} ({{ d.email }})</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <label>Message</label>
+        <textarea name="message" rows="4" placeholder="Type notification message..." required></textarea>
+        <button class="btn btn-primary" type="submit">Send Notification</button>
+    </form>
+</div>
+
+<div class="table-container">
+<table class="table">
+    <thead>
+        <tr>
+            <th>Role</th>
+            <th>User</th>
+            <th>Email</th>
+            <th>Message</th>
+            <th>Status</th>
+            <th>Date</th>
+            <th>Edit</th>
+            <th>Delete</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for n in notifications %}
+        <tr>
+            <td>{{ n.role }}</td>
+            <td>
+                {% if n.role == 'driver' %}
+                    {{ n.driver_name or 'Driver' }}
+                {% elif n.role == 'admin' %}
+                    Admin Team
+                {% else %}
+                    {{ n.user_name or 'User' }}
+                {% endif %}
+            </td>
+            <td>
+                {% if n.role == 'driver' %}
+                    {{ n.driver_email or '-' }}
+                {% elif n.role == 'admin' %}
+                    -
+                {% else %}
+                    {{ n.user_email or '-' }}
+                {% endif %}
+            </td>
+            <td>{{ n.message }}</td>
+            <td>{{ n.status or ('read' if n.is_read else 'unread') }}</td>
+            <td>{{ n.created_at }}</td>
+            <td>
+                <form method="POST" action="/admin/notifications/update/{{ n.id }}" style="background:transparent;padding:0;max-width:none;">
+                    <textarea name="message" rows="2" required>{{ n.message }}</textarea>
+                    <button class="btn btn-warning" type="submit">Edit</button>
+                </form>
+            </td>
+            <td>
+                <form method="POST" action="/admin/notifications/delete/{{ n.id }}" style="background:transparent;padding:0;max-width:none;">
+                    <button class="btn btn-danger" onclick="return confirm('Delete this notification?')">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="8" style="text-align:center;">No notifications</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+
+<script>
+function toggleNotificationTargets() {
+    const role = document.getElementById('target_role').value;
+    const userBox = document.getElementById('user_id');
+    const driverBox = document.getElementById('driver_target_box');
+
+    if (role === 'user') {
+        userBox.required = true;
+        document.getElementById('user_target_box').style.display = 'block';
+        driverBox.style.display = 'none';
+        document.getElementById('driver_id').required = false;
+    } else if (role === 'driver') {
+        userBox.required = false;
+        document.getElementById('user_target_box').style.display = 'none';
+        driverBox.style.display = 'block';
+        document.getElementById('driver_id').required = true;
+    } else {
+        userBox.required = false;
+        document.getElementById('user_target_box').style.display = 'none';
+        driverBox.style.display = 'none';
+        document.getElementById('driver_id').required = false;
+    }
+}
+toggleNotificationTargets();
+</script>
+{% endblock %}

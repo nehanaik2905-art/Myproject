@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Driver Live Location</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: linear-gradient(160deg, #e7f0ff 0%, #f8fbff 100%);
+            color: #10233d;
+            padding: 18px;
+        }
+        .card {
+            max-width: 760px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 16px 42px rgba(15, 35, 61, 0.12);
+            padding: 20px;
+        }
+        h1 {
+            margin-top: 0;
+            color: #1149b9;
+        }
+        .status {
+            display: inline-block;
+            padding: 8px 12px;
+            border-radius: 999px;
+            font-weight: 700;
+            background: #dbeafe;
+            color: #1d4ed8;
+            margin-bottom: 12px;
+        }
+        .meta {
+            margin-bottom: 8px;
+            color: #334155;
+        }
+        .note {
+            margin-top: 16px;
+            padding: 14px;
+            border-radius: 12px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+        }
+        .ok { color: #15803d; font-weight: 700; }
+        .bad { color: #b91c1c; font-weight: 700; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>Driver Live GPS Sharing</h1>
+    <div class="status">Driver: {{ driver.name }}</div>
+    <div class="meta"><strong>Phone:</strong> {{ driver.phone }}</div>
+    <div class="meta"><strong>License:</strong> {{ driver.license_no }}</div>
+    <div class="meta"><strong>Current Status:</strong> {{ driver.status }}</div>
+    {% if active_booking %}
+    <div class="meta"><strong>Active Booking:</strong> #{{ active_booking.id }}</div>
+    <div class="meta"><strong>User:</strong> {{ active_booking.user_name }}</div>
+    <div class="meta"><strong>Pickup:</strong> {{ active_booking.pickup_location or 'Not provided' }}</div>
+    <div class="meta"><strong>Dispatch Status:</strong> {{ active_booking.status }}</div>
+    {% else %}
+    <div class="meta"><strong>Active Booking:</strong> No active booking right now</div>
+    {% endif %}
+
+    <div class="note">
+        Keep this page open on the driver's phone and allow location access. The location will update automatically every few seconds for admin and user tracking.
+    </div>
+    <div class="note">
+        <div id="gps-status" class="bad">Waiting for GPS permission...</div>
+        <div class="meta" id="gps-coords">Coordinates: waiting...</div>
+        <div class="meta" id="gps-time">Last sent: not yet</div>
+    </div>
+</div>
+
+<script>
+const trackingToken = "{{ tracking_token }}";
+const statusEl = document.getElementById("gps-status");
+const coordsEl = document.getElementById("gps-coords");
+const timeEl = document.getElementById("gps-time");
+let lastSentAt = 0;
+
+async function sendPosition(position) {
+    const now = Date.now();
+    if (now - lastSentAt < 5000) return;
+    lastSentAt = now;
+
+    const latitude = Number(position.coords.latitude).toFixed(7);
+    const longitude = Number(position.coords.longitude).toFixed(7);
+    coordsEl.textContent = `Coordinates: ${latitude}, ${longitude}`;
+
+    try {
+        const response = await fetch(`/api/driver-location/${trackingToken}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                latitude: latitude,
+                longitude: longitude,
+                location_text: "Driver GPS Live"
+            })
+        });
+        const payload = await response.json();
+        if (response.ok && payload.ok) {
+            statusEl.textContent = "Live GPS sharing is active";
+            statusEl.className = "ok";
+            timeEl.textContent = `Last sent: ${new Date().toLocaleTimeString()}`;
+        } else {
+            statusEl.textContent = payload.error || "Failed to send GPS update";
+            statusEl.className = "bad";
+        }
+    } catch (error) {
+        statusEl.textContent = "Network problem while sending GPS update";
+        statusEl.className = "bad";
+    }
+}
+
+if (navigator.geolocation) {
+    navigator.geolocation.watchPosition(
+        sendPosition,
+        function () {
+            statusEl.textContent = "Location permission denied or GPS unavailable";
+            statusEl.className = "bad";
+        },
+        {
+            enableHighAccuracy: true,
+            maximumAge: 2000,
+            timeout: 15000
+        }
+    );
+} else {
+    statusEl.textContent = "This device does not support browser geolocation";
+    statusEl.className = "bad";
+}
+</script>
+</body>
+</html>

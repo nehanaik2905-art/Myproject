@@ -1,49 +1,53 @@
 {% extends "admin/admin_base.html" %}
 
 {% block content %}
+<h1>Admin Dashboard</h1>
 
-<h2 style="color:#1565C0; margin-bottom:20px;">
-    Admin Dashboard
-</h2>
-
-<div class="dashboard-cards">
-
-    <!-- USERS -->
-    <div class="card">
-        <h3>Users</h3>
-        <p>{{ users }}</p>
-    </div>
-
-    <!-- DRIVERS -->
-    <div class="card">
-        <h3>Drivers</h3>
-        <p>{{ drivers }}</p>
-    </div>
-
-    <!-- AMBULANCES -->
-    <div class="card">
-        <h3>Ambulances</h3>
-        <p>{{ ambulances }}</p>
-    </div>
-
-    <!-- BOOKINGS -->
-    <div class="card">
-        <h3>Bookings</h3>
-        <p>{{ bookings }}</p>
-    </div>
-
-    <!-- PAYMENTS -->
-    <div class="card">
-        <h3>Payments</h3>
-        <p>{{ payments }}</p>
-    </div>
-
-    <!-- FEEDBACK -->
-    <div class="card">
-        <h3>Avg Rating</h3>
-        <p>⭐ {{ avg_rating }}</p>
-    </div>
-
+<div class="cards">
+    <div class="card"><h3>Users</h3><p>{{ users }}</p></div>
+    <div class="card"><h3>Drivers</h3><p>{{ drivers }}</p></div>
+    <div class="card"><h3>Ambulances</h3><p>{{ ambulances }}</p></div>
+    <div class="card"><h3>Hospitals</h3><p>{{ hospitals }}</p></div>
+    <div class="card"><h3>Total Bookings</h3><p>{{ bookings }}</p></div>
+    <div class="card"><h3>Pending Bookings</h3><p>{{ pending_bookings }}</p></div>
+    <div class="card"><h3>Unread Notifications</h3><p>{{ unread_notifications }}</p></div>
+    <div class="card"><h3>Pending Feedback Replies</h3><p>{{ pending_feedback }}</p></div>
+    <div class="card"><h3>Avg Rating</h3><p>{{ avg_rating }}</p></div>
+    <div class="card"><h3>DB Status</h3><p>{{ db_status }}</p></div>
+    <div class="card"><h3>Free Drivers</h3><p>{{ free_drivers }}</p></div>
+    <div class="card"><h3>Busy Drivers</h3><p>{{ busy_drivers }}</p></div>
+    <div class="card"><h3>Free Ambulances</h3><p>{{ free_ambulances }}</p></div>
+    <div class="card"><h3>Active Ambulances</h3><p>{{ active_ambulances }}</p></div>
+    <div class="card"><h3>Open Bugs</h3><p>{{ open_bugs }}</p></div>
 </div>
 
+<div class="table-container" style="margin-top:20px;">
+    <h2 style="margin-bottom:12px;">Recent Login Activity</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>User</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Login Type</th>
+                <th>Login Time</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for l in recent_logins %}
+            <tr>
+                <td>{{ l.user_name }}</td>
+                <td>{{ l.user_email }}</td>
+                <td>{{ l.user_role }}</td>
+                <td>{{ l.login_type }}</td>
+                <td>{{ l.login_at }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" style="text-align:center;">No login activity yet</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
 {% endblock %}

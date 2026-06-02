@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeLink Login</title>
+    <style>
+        :root {
+            --bg: #eef4ff;
+            --panel: #ffffff;
+            --text: #12243a;
+            --muted: #5e6b7b;
+            --primary: #1864f2;
+            --primary-dark: #1149b9;
+            --success: #0f766e;
+            --line: #d8e3f1;
+            --shadow: 0 16px 40px rgba(10, 40, 90, 0.14);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+            color: var(--text);
+            background: radial-gradient(circle at 8% 10%, #dbe9ff 0%, var(--bg) 50%);
+            padding: 18px;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 420px;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            padding: 22px;
+        }
+
+        h1 {
+            margin: 0 0 6px;
+            text-align: center;
+            font-size: 28px;
+            color: #123a8e;
+        }
+
+        .sub {
+            margin: 0 0 16px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        label {
+            display: block;
+            margin: 8px 0 6px;
+            font-size: 13px;
+            color: #30435f;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 11px 12px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(24, 100, 242, 0.12);
+        }
+
+        .btn {
+            width: 100%;
+            border: 0;
+            border-radius: 10px;
+            padding: 11px 12px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 10px;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .btn-primary:hover { background: var(--primary-dark); }
+
+        .btn-guest {
+            background: var(--success);
+            color: #fff;
+        }
+
+        .btn-driver {
+            background: #24292f;
+            color: #fff;
+        }
+
+        .divider {
+            margin: 14px 0;
+            text-align: center;
+            color: #6b7c92;
+            font-size: 13px;
+            position: relative;
+        }
+
+        .divider:before,
+        .divider:after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            width: 36%;
+            height: 1px;
+            background: var(--line);
+        }
+
+        .divider:before { left: 0; }
+        .divider:after { right: 0; }
+
+        .socials {
+            display: grid;
+            gap: 8px;
+        }
+
+        .social {
+            display: block;
+            text-decoration: none;
+            text-align: center;
+            color: #fff;
+            padding: 10px;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .google { background: #db4437; }
+        .github { background: #24292f; }
+        .facebook { background: #1877f2; }
+
+        .note {
+            margin-top: 10px;
+            text-align: center;
+            color: #6b7c92;
+            font-size: 12px;
+        }
+
+        .foot {
+            margin-top: 14px;
+            text-align: center;
+            font-size: 14px;
+            color: #526072;
+        }
+
+        .foot a {
+            color: #1149b9;
+            text-decoration: none;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>LifeLink</h1>
+    <p class="sub">Login with email, guest access, or social provider</p>
+
+    <form method="POST" action="/login">
+        <label for="email">Email</label>
+        <input id="email" type="email" name="email" placeholder="name@example.com" required>
+
+        <label for="password">Password</label>
+        <input id="password" type="password" name="password" placeholder="Enter password" required>
+
+        <button class="btn btn-primary" type="submit">Login with Email</button>
+    </form>
+
+    <a class="btn btn-guest" href="/login/guest">Continue as Guest</a>
+    <a class="btn btn-driver" href="/driver/login">Driver Login</a>
+
+    <div class="divider">or continue with</div>
+
+    <div class="socials">
+        <a class="social google" href="/login/social/google">Continue with Google</a>
+        <a class="social github" href="/login/social/github">Continue with GitHub</a>
+        <a class="social facebook" href="/login/social/facebook">Continue with Facebook</a>
+    </div>
+
+    <p class="note">Social login is available for this college project flow.</p>
+
+    <div class="foot">New user? <a href="/signup">Create account</a></div>
+</div>
+</body>
+</html>

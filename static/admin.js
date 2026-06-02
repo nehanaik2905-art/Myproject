@@ -1,21 +1,11 @@
-// ================================
-// ADMIN MODULE JS
-// ================================
-
 // Highlight active sidebar link
-document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener("DOMContentLoaded", () => {
     const links = document.querySelectorAll(".sidebar a");
-    const currentPath = window.location.pathname;
+    const current = window.location.pathname;
 
     links.forEach(link => {
-        if (link.getAttribute("href") === currentPath) {
-            link.style.backgroundColor = "#E3F2FD";
-            link.style.color = "#1565C0";
+        if (link.getAttribute("href") === current) {
+            link.classList.add("active");
         }
     });
 });
-
-// Generic confirmation helper
-function confirmAction(message) {
-    return confirm(message || "Are you sure?");
-}

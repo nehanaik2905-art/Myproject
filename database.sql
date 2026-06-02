@@ -1,66 +1,152 @@
-DROP DATABASE IF EXISTS lifelink;
-CREATE DATABASE lifelink;
+-- =========================================
+-- LIFELINK DATABASE
+-- =========================================
+
+CREATE DATABASE IF NOT EXISTS lifelink;
 USE lifelink;
 
-CREATE TABLE users (
+-- =========================================
+-- USERS TABLE
+-- =========================================
+CREATE TABLE  users (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(100),
-    email VARCHAR(100) UNIQUE,
-    password VARCHAR(255),
-    role VARCHAR(20) DEFAULT 'user'
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    role ENUM('admin','user','driver') DEFAULT 'user'
 );
 
-CREATE TABLE drivers (
+INSERT INTO users (name, email, password, role) VALUES
+('Admin', 'admin@lifelink.com', 'admin', 'admin');
+INSERT INTO users (name, email, password, role) VALUES
+('User', 'user@lifelink.com', 'user', 'user');
+
+-- =========================================
+-- DRIVERS TABLE
+-- =========================================
+CREATE TABLE IF NOT EXISTS drivers (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100),
-    phone VARCHAR(15),
-    status VARCHAR(20)
+    phone VARCHAR(20),
+    licence_no VARCHAR(50),
+    ambulance_id INT NULL,
+    status ENUM('available','busy') DEFAULT 'available'
 );
-
+-- =========================================
+-- AMBULANCES TABLE
+-- =========================================
 CREATE TABLE ambulances (
     id INT AUTO_INCREMENT PRIMARY KEY,
+    vehicle_number VARCHAR(50),
     type VARCHAR(50),
-    status VARCHAR(20)
+    hospital_id INT NULL,
+    status ENUM('available','assigned','on-duty') DEFAULT 'available'
 );
 
+CREATE TABLE hospitals (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(150) NOT NULL,
+    location_text VARCHAR(255),
+    latitude DECIMAL(10,7),
+    longitude DECIMAL(10,7),
+    emergency_contact VARCHAR(20),
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- =========================================
+-- BOOKINGS TABLE
+-- =========================================
 CREATE TABLE bookings (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT,
+    hospital_id INT,
     ambulance_id INT,
-    status VARCHAR(30),
-    fare INT,
-    payment_status VARCHAR(20),
-    FOREIGN KEY (user_id) REFERENCES users(id),
-    FOREIGN KEY (ambulance_id) REFERENCES ambulances(id)
+    status ENUM('requested','accepted','on-the-way','completed') DEFAULT 'requested',
+    created_at DATETIME,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (ambulance_id) REFERENCES ambulances(id) ON DELETE SET NULL
 );
 
+-- =========================================
+-- PAYMENTS TABLE
+-- =========================================
 CREATE TABLE payments (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    booking_id INT,
-    amount INT,
-    razorpay_payment_id VARCHAR(100),
-    status VARCHAR(20),
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    user_id INT,
+    amount DECIMAL(10,2),
+    status ENUM('SUCCESS','FAILED') DEFAULT 'SUCCESS',
+    created_at DATETIME,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
+-- =========================================
+-- FEEDBACK TABLE
+-- =========================================
 CREATE TABLE feedback (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    user_name VARCHAR(100),
-    rating INT,
+    user_id INT,
+    rating INT CHECK (rating BETWEEN 1 AND 5),
     message TEXT,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at DATETIME,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
--- ADMIN ACCOUNT
-INSERT INTO users (name,email,password,role)
-VALUES ('Admin','admin@lifelink.com','admin','admin');
+-- =========================================
+-- Workspace of drivers
+-- =========================================
+USE lifelink;
+ALTER TABLE drivers
+DROP COLUMN licence_no;
+DESCRIBE drivers;
+-- =========================================
+-- Workspaces of ambulances
+-- =========================================
+USE lifelink;
+DESCRIBE ambulances;
+SHOW COLUMNS FROM ambulances;
+-- =========================================
+-- Workspaces of BOOKINGS
+-- =========================================
+USE lifelink;
+SHOW TABLES;
 
--- SAMPLE DATA
-INSERT INTO ambulances (type,status) VALUES ('Cardiac','available');
-INSERT INTO drivers (name,phone,status) VALUES ('Ravi','9999999999','available');
+SELECT id, name, email, role FROM users;
 
 USE lifelink;
+SELECT * FROM bookings;
 
-ALTER TABLE ambulances
-ADD COLUMN latitude DOUBLE DEFAULT 12.9716,
-ADD COLUMN longitude DOUBLE DEFAULT 77.5946;
+USE lifelink;
+SELECT id, name FROM users;
+
+SELECT id, vehicle_number FROM ambulances;
+
+INSERT INTO bookings (user_id, ambulance_id, status, created_at)
+VALUES (2, 2, 'requested', NOW());
+-- =========================================
+-- Workspaces of payments
+-- =========================================
+USE lifelink;
+SELECT * FROM payments;
+
+INSERT INTO payments (user_id, amount, status, created_at)
+VALUES (2, 750, 'SUCCESS', NOW());
+
+USE lifelink;
+DESCRIBE payments;
+-- =========================================
+-- Workspaces of Feedback
+-- =========================================
+USE lifelink;
+
+CREATE TABLE notifications (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    message TEXT,
+    is_read BOOLEAN DEFAULT FALSE,
+    created_at DATETIME,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+use lifelink;
+SELECT * FROM notifications;
+INSERT INTO notifications (user_id, message, created_at)
+VALUES (2, 'Test notification from admin', NOW());

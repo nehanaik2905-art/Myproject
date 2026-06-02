@@ -2,98 +2,32 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LifeLink Admin</title>
-
-    <!-- Admin CSS -->
-   <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
-
-
-
-    <!-- Font Awesome (FREE icons) -->
-    <link rel="stylesheet"
-          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
 </head>
 <body>
-
-<!-- ================= HEADER ================= -->
-<header class="admin-header">
-    <div class="logo-area">
-        <img src="{{ url_for('static', filename='LifeLink Logo.png') }}" alt="LifeLink Logo">
-        <span>LifeLink</span>
-    </div>
-
-    <div class="header-title">
-        Admin & Notification Module
-    </div>
-</header>
-
-<!-- ================= MAIN LAYOUT ================= -->
-<div class="admin-container">
-
-    <!-- ============ SIDEBAR ============ -->
+<div class="layout">
     <aside class="sidebar">
-        <ul>
-            <li>
-                <a href="/admin/dashboard">
-                    <i class="fa-solid fa-table-columns"></i>
-                    Dashboard
-                </a>
-            </li>
-
-            <li>
-                <a href="/admin/ambulances">
-                    <i class="fa-solid fa-truck-medical"></i>
-                    Ambulances
-                </a>
-            </li>
-
-            <li>
-                <a href="/admin/drivers">
-                    <i class="fa-solid fa-user-tie"></i>
-                    Drivers
-                </a>
-            </li>
-
-            <li>
-                <a href="/admin/bookings">
-                    <i class="fa-solid fa-calendar-check"></i>
-                    Bookings
-                </a>
-            </li>
-
-            <li>
-                <a href="/admin/payments">
-                    <i class="fa-solid fa-credit-card"></i>
-                    Payments
-                </a>
-            </li>
-
-            <li>
-                <a href="/admin/feedback">
-                    <i class="fa-solid fa-comment-dots"></i>
-                    Feedback
-                </a>
-            </li>
-
-            <li class="logout">
-                <a href="/logout">
-                    <i class="fa-solid fa-right-from-bracket"></i>
-                    Logout
-                </a>
-            </li>
-        </ul>
+        <h2 class="logo">LifeLink</h2>
+        <nav>
+            <a href="/admin/dashboard">Dashboard</a>
+            <a href="/admin/users">Users</a>
+            <a href="/admin/drivers">Drivers</a>
+            <a href="/admin/ambulances">Ambulances</a>
+            <a href="/admin/hospitals">Hospitals</a>
+            <a href="/admin/bookings">Bookings</a>
+            <a href="/admin/live-tracking">Live Tracking</a>
+            <a href="/admin/notifications">Notifications</a>
+            <a href="/admin/bugs">Bug Tracker</a>
+            <a href="/admin/feedback">Feedback</a>
+            <a href="/logout" class="logout">Logout</a>
+        </nav>
     </aside>
 
-    <!-- ============ CONTENT AREA ============ -->
     <main class="content">
-        {% block content %}
-        {% endblock %}
+        {% block content %}{% endblock %}
     </main>
-
 </div>
-
-<!-- Admin JS -->
- <script src="{{ url_for('static', filename='admin.js') }}"></script>
-
 </body>
 </html>
